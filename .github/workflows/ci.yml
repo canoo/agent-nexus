@@ -86,4 +86,4 @@ jobs:
           persist-credentials: false
 
       - name: Lint shell scripts
-        run: shellcheck setup-nexus.sh teardown-nexus.sh install.sh
+        run: shellcheck setup-nexus.sh teardown-nexus.sh install.sh tools/utilities/*.sh
