@@ -87,7 +87,7 @@ Transform NEXUS from a config manager into an intelligent execution runtime.
 
 Crowd-sourced picture of how local models perform on real hardware.
 
-- **Benchmark schema** — standard format for benchmark results (TBD)
+- [Benchmark schema v1](schemas/benchmark-result.v1.schema.json) with [field definitions and an example](docs/benchmark-results.md)
 - **Hardware-tiered test runner** — run the same tasks across GPU tiers (TBD)
 - **Community submission pipeline** — submit results back to the project (TBD)
 - **Results showcase** — browse community results by hardware tier (TBD)
