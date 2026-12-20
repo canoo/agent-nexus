@@ -8,6 +8,9 @@ All notable changes to NEXUS are documented here. Releases use
 
 ### Added
 
+- [Benchmark result schema v1](docs/benchmark-results.md) defines a shared JSON
+  format for hardware details and per-task measurements.
+
 - Companion native preview archives include an allowlisted unpacked development
   extension, with build-version metadata and installation instructions. Permission
   policy is preserved; no browser-store publication or live support is claimed.

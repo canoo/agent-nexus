@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "NEXUS benchmark result v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "nexus_version", "submitted_at", "hardware", "results"],
+  "properties": {
+    "schema_version": { "type": "integer", "const": 1 },
+    "nexus_version": { "type": "string", "minLength": 1 },
+    "submitted_at": { "type": "string", "format": "date-time" },
+    "hardware": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["gpu_model", "vram_gb", "cpu", "ram_gb", "os", "arch"],
+      "properties": {
+        "gpu_model": { "type": "string", "minLength": 1 },
+        "vram_gb": { "type": "integer", "minimum": 0 },
+        "cpu": { "type": "string", "minLength": 1 },
+        "ram_gb": { "type": "integer", "minimum": 0 },
+        "os": { "type": "string", "minLength": 1 },
+        "arch": { "type": "string", "minLength": 1 }
+      }
+    },
+    "results": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "model", "task", "tokens_per_second", "time_to_first_token_ms",
+          "total_duration_ms", "prompt_tokens", "completion_tokens", "passed_quality_check"
+        ],
+        "properties": {
+          "model": { "type": "string", "minLength": 1 },
+          "task": { "type": "string", "minLength": 1 },
+          "tokens_per_second": { "type": "number", "minimum": 0 },
+          "time_to_first_token_ms": { "type": "integer", "minimum": 0 },
+          "total_duration_ms": { "type": "integer", "minimum": 0 },
+          "prompt_tokens": { "type": "integer", "minimum": 0 },
+          "completion_tokens": { "type": "integer", "minimum": 0 },
+          "passed_quality_check": { "type": "boolean" }
+        }
+      }
+    }
+  }
+}
