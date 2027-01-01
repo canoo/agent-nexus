@@ -150,7 +150,7 @@ claude_import="${claude_import/#\~/$FAKE_HOME}"
 assert_file_exists "$claude_import" "CLAUDE.md import ($claude_import)"
 
 # MCP server dependencies
-assert_dir_exists "$FAKE_REPO/tools/mcp/node_modules/@modelcontextprotocol/sdk" "mcp node_modules SDK"
+assert_dir_exists "$FAKE_REPO/tools/mcp/node_modules/@modelcontextprotocol/server" "mcp node_modules server"
 assert_dir_exists "$FAKE_REPO/tools/mcp/node_modules/zod" "mcp node_modules zod"
 
 # Claude Code MCP registration (via stubbed claude CLI)

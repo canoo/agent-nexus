@@ -8,8 +8,8 @@ import { fileURLToPath } from 'node:url';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { DatabaseSync } from 'node:sqlite';
-import { Client } from '@modelcontextprotocol/sdk/client/index.js';
-import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
+import { Client } from '@modelcontextprotocol/client';
+import { StdioClientTransport } from '@modelcontextprotocol/client/stdio';
 import { ensureModelAvailable } from './model-readiness.mjs';
 
 const runFile = promisify(execFile);
@@ -117,6 +117,21 @@ test('actual MCP tools preflight every route and recheck after a model is remove
   const fixture = await endpoint(t);
   const { client, stderr } = await mcpClient(t, home, fixture.url, { NEXUS_MODEL_BOILERPLATE: 'custom:v2' });
   assert.equal(fixture.requests.length, 0, 'startup must not contact Ollama');
+  const { tools } = await client.listTools();
+  assert.deepEqual(tools.map(tool => tool.name).sort(), [
+    'ollama_boilerplate', 'ollama_commit_msg', 'ollama_health',
+    'ollama_lint_fix', 'ollama_logic_refactor', 'ollama_test_scaffold',
+  ]);
+  for (const tool of tools) {
+    assert.ok(tool.title?.trim(), tool.name);
+    assert.ok(tool.description?.trim(), tool.name);
+    assert.equal(tool.annotations?.readOnlyHint, true, tool.name);
+    assert.equal(tool.annotations?.destructiveHint, false, tool.name);
+  }
+  const invalid = await client.callTool({ name: 'ollama_boilerplate', arguments: { specification: 42 } });
+  assert.equal(invalid.isError, true);
+  assert.match(invalid.content[0].text, /specification/i);
+  assert.equal(fixture.requests.length, 0, 'invalid arguments must not reach Ollama');
   for (const [name, args, expected] of [
     ['ollama_commit_msg', { diff: 'nontrivial input' }, 'qwen2.5-coder:1.5b'],
     ['ollama_boilerplate', { specification: 'fixture specification' }, 'custom:v2'],

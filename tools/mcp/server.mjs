@@ -8,8 +8,8 @@
  * Mirrors the task types and model routing from ollama-delegate.sh.
  */
 
-import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
+import { McpServer } from "@modelcontextprotocol/server";
+import { StdioServerTransport } from "@modelcontextprotocol/server/stdio";
 import { z } from "zod";
 import { taskLogEntry } from "./lib/task-event.mjs";
 
@@ -281,10 +281,14 @@ const server = new McpServer({
 });
 
 // Health check tool — lets the AI verify the local compute plane is up.
-server.tool(
+server.registerTool(
   "ollama_health",
-  "Check if the local Ollama instance is reachable and list available models",
-  {},
+  {
+    title: "Check Ollama Health",
+    description: "Check if the local Ollama instance is reachable and list available models",
+    inputSchema: z.object({}),
+    annotations: { readOnlyHint: true, destructiveHint: false },
+  },
   async () => {
     const status = await checkOllama();
     if (!status.ok) {
@@ -309,10 +313,14 @@ server.tool(
 );
 
 // Commit message generator — supervisor band (1.5B)
-server.tool(
+server.registerTool(
   "ollama_commit_msg",
-  "Generate a conventional commit message from a git diff using a local 1.5B model. Use this instead of writing commit messages with cloud models.",
-  { diff: z.string().max(500000).describe("The git diff to summarize") },
+  {
+    title: "Generate Commit Message",
+    description: "Generate a conventional commit message from a git diff using a local 1.5B model. Use this instead of writing commit messages with cloud models.",
+    inputSchema: z.object({ diff: z.string().max(500000).describe("The git diff to summarize") }),
+    annotations: { readOnlyHint: true, destructiveHint: false },
+  },
   async ({ diff }) => {
     // Fast-path: deterministic commit messages for trivial diffs
     const fastResult = fastPathCommitMsg(diff);
@@ -365,10 +373,14 @@ server.tool(
 );
 
 // Boilerplate generator — supervisor band (1.5B)
-server.tool(
+server.registerTool(
   "ollama_boilerplate",
-  "Generate a clean boilerplate file from a specification using a local 1.5B model. Use for component/route/model scaffolding.",
-  { specification: z.string().max(500000).describe("Description of the boilerplate to generate, including framework and patterns to follow") },
+  {
+    title: "Generate Boilerplate",
+    description: "Generate a clean boilerplate file from a specification using a local 1.5B model. Use for component/route/model scaffolding.",
+    inputSchema: z.object({ specification: z.string().max(500000).describe("Description of the boilerplate to generate, including framework and patterns to follow") }),
+    annotations: { readOnlyHint: true, destructiveHint: false },
+  },
   async ({ specification }) => {
     const model = MODEL_ROUTES["boilerplate"];
     const prompt = PROMPTS["boilerplate"](specification);
@@ -408,10 +420,14 @@ server.tool(
 );
 
 // Test scaffold generator — supervisor band (1.5B)
-server.tool(
+server.registerTool(
   "ollama_test_scaffold",
-  "Generate a test file scaffold (describe blocks, test names, no implementations) from a source file using a local 1.5B model.",
-  { source_code: z.string().max(500000).describe("The source file content to generate tests for") },
+  {
+    title: "Scaffold Tests",
+    description: "Generate a test file scaffold (describe blocks, test names, no implementations) from a source file using a local 1.5B model.",
+    inputSchema: z.object({ source_code: z.string().max(500000).describe("The source file content to generate tests for") }),
+    annotations: { readOnlyHint: true, destructiveHint: false },
+  },
   async ({ source_code }) => {
     const model = MODEL_ROUTES["test-scaffold"];
     const prompt = PROMPTS["test-scaffold"](source_code);
@@ -451,10 +467,14 @@ server.tool(
 );
 
 // Lint fixer — logic band (3B)
-server.tool(
+server.registerTool(
   "ollama_lint_fix",
-  "Fix lint errors in a file using a local 3B model. Preserves all logic and behavior — only fixes reported errors.",
-  { file_and_errors: z.string().max(500000).describe("The file content followed by the lint errors to fix") },
+  {
+    title: "Suggest Lint Fixes",
+    description: "Fix lint errors in a file using a local 3B model. Preserves all logic and behavior — only fixes reported errors.",
+    inputSchema: z.object({ file_and_errors: z.string().max(500000).describe("The file content followed by the lint errors to fix") }),
+    annotations: { readOnlyHint: true, destructiveHint: false },
+  },
   async ({ file_and_errors }) => {
     const model = MODEL_ROUTES["lint-fix"];
     const prompt = PROMPTS["lint-fix"](file_and_errors);
@@ -494,10 +514,14 @@ server.tool(
 );
 
 // Logic refactor — logic band (3B)
-server.tool(
+server.registerTool(
   "ollama_logic_refactor",
-  "Refactor a code block for clarity and maintainability using a local 3B model. Preserves behavior and public interfaces.",
-  { code: z.string().max(500000).describe("The code to refactor") },
+  {
+    title: "Suggest Logic Refactor",
+    description: "Refactor a code block for clarity and maintainability using a local 3B model. Preserves behavior and public interfaces.",
+    inputSchema: z.object({ code: z.string().max(500000).describe("The code to refactor") }),
+    annotations: { readOnlyHint: true, destructiveHint: false },
+  },
   async ({ code }) => {
     const model = MODEL_ROUTES["logic-refactor"];
     const prompt = PROMPTS["logic-refactor"](code);
